@@ -12,7 +12,7 @@ import { printCertificate, certificateHtml, modelCertificateHtml, printModelCert
 import { DEFAULT_FORM, COMBO_FIELD_IDS } from "./fields";
 import { templatesForProduct } from "./products";
 import { autoValue } from "./autofill";
-import { getLabels, createLabel, updateLabel, deleteLabel, getOptions, addOption, setLabelStatus, addSplit } from "./api";
+import { getLabels, createLabel, updateLabel, deleteLabel, getOptions, addOption, setLabelStatus } from "./api";
 
 export default function App() {
   const [formData, setFormData] = useState(DEFAULT_FORM);
@@ -32,34 +32,33 @@ export default function App() {
   const stage = dirty ? "unsaved" : saved.status;
   const splits = (!dirty && saved.splits) || [];
   const labelled = ["acknowledged", "label_generated", "printed"].includes(stage);
-  const left = (parseInt(formData.quantity, 10) || 0) - splits.reduce((a, b) => a + b, 0);
-  const [qty, setQty] = useState("");
   const [tab, setTab] = useState("COC");
   const [certTab, setCertTab] = useState("COC");
   const [modelTpls, setModelTpls] = useState({ COC: null, COA: null });
   const [tplValues, setTplValues] = useState({ COC: {}, COA: {} });
-  const hasTests = !dirty && (saved.test_results || []).length > 0;
   const prodTpls = templatesForProduct(formData);
+  const cocName = prodTpls?.COC;
+  const coaName = prodTpls?.COA;
 
   useEffect(() => {
     let alive = true;
-    if (!prodTpls) {
+    if (!cocName || !coaName) {
       setModelTpls({ COC: null, COA: null });
       return;
     }
     setTplValues({ COC: {}, COA: {} });
     Promise.all([
-      axios.get(`/api/templates/${encodeURIComponent(prodTpls.COC)}/preview`),
-      axios.get(`/api/templates/${encodeURIComponent(prodTpls.COA)}/preview`),
+      axios.get(`/api/templates/${encodeURIComponent(cocName)}/preview`),
+      axios.get(`/api/templates/${encodeURIComponent(coaName)}/preview`),
     ])
       .then(([coc, coa]) => {
-        if (alive) setModelTpls({ COC: { name: prodTpls.COC, ...coc.data }, COA: { name: prodTpls.COA, ...coa.data } });
+        if (alive) setModelTpls({ COC: { name: cocName, ...coc.data }, COA: { name: coaName, ...coa.data } });
       })
       .catch(() => {
         if (alive) setModelTpls({ COC: null, COA: null });
       });
     return () => { alive = false; };
-  }, [prodTpls?.COC, prodTpls?.COA]);
+  }, [cocName, coaName]);
 
   const tplVal = (t, f) => tplValues[t]?.[f.id] ?? autoValue(f.label, formData, saved);
   const resolvedTplMap = (t) =>
