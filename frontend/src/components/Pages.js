@@ -24,7 +24,7 @@ function Title({ text, sub, onNew }) {
   );
 }
 
-function Table({ rows, onOpen, onDelete }) {
+function Table({ rows, onOpen, onClone, onDelete }) {
   return (
     <div className="card scroll">
       <table className="grid-table">
@@ -38,6 +38,7 @@ function Table({ rows, onOpen, onDelete }) {
               <td><span className={`pill ${r.status}`}>{nice(r.status)}</span></td>
               <td>
                 <button className="secondary small" onClick={() => onOpen(r)}>View</button>{" "}
+                {onClone && <button className="secondary small" onClick={() => onClone(r)}>New Month Copy</button>}{" "}
                 {onDelete && <button className="danger small" onClick={() => window.confirm("Delete this batch?") && onDelete(r.id)}>Delete</button>}
               </td>
             </tr>
@@ -64,7 +65,7 @@ export function Dashboard({ labels, onOpen, onNew }) {
   );
 }
 
-export function Batches({ labels, onOpen, onNew, onDelete, labelsOnly }) {
+export function Batches({ labels, onOpen, onClone, onNew, onDelete, labelsOnly }) {
   const [q, setQ] = useState("");
   const [st, setSt] = useState("");
   const rows = labels.filter((l) =>
@@ -83,7 +84,7 @@ export function Batches({ labels, onOpen, onNew, onDelete, labelsOnly }) {
             .map((s) => <option key={s} value={s}>{nice(s)}</option>)}
         </select>
       </div>
-      <Table rows={rows} onOpen={onOpen} onDelete={onDelete} />
+      <Table rows={rows} onOpen={onOpen} onClone={onClone} onDelete={onDelete} />
     </>
   );
 }

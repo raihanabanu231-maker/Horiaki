@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import JsBarcode from "jsbarcode";
 import QRCode from "qrcode";
 import { displayValueFor, FIELDS } from "../fields";
@@ -20,6 +20,21 @@ function packs(total, size) {
   return out;
 }
 
+function isFFKMProduct(form) {
+  return (
+    /FFKM/i.test(form.standard || "") ||
+    /FFKM/i.test(form.material_desc || "") ||
+    ["HRT75BL-S", "HK0162", "HK0163"].includes(form.compound_code)
+  );
+}
+
+function summarizePacks(list, size, total) {
+  if (!list.length) return "enter a quantity";
+  const allSame = list.every((n) => n === list[0]);
+  if (allSame) return `${list.length} label(s) — ${list[0]} pc${list[0] > 1 ? "s" : ""} each (total ${total})`;
+  return `${list.length} label(s) — ${list.length - 1} × ${size} + 1 × ${list[list.length - 1]} (total ${total})`;
+}
+
 function print(width, height, pages) {
   const win = window.open("", "_blank");
   if (!win) return alert("Please allow pop-ups to print.");
@@ -35,8 +50,16 @@ function print(width, height, pages) {
 
 export default function LabelPrint({ form, ready }) {
   const [box, setBox] = useState({ to: "", po_date: "", invoice_no: "", invoice_date: "", ship: "", carton: "01 of 01" });
-  const [size, setSize] = useState("25");
-  const list = packs(parseInt(form.quantity, 10) || 0, Number(size));
+  const ffkm = isFFKMProduct(form);
+  const [size, setSize] = useState(ffkm ? "1" : "25");
+
+  // Auto-switch pack size: FFKM = 1 pc per label (single), FKM = 25 pcs per label (batch pack)
+  useEffect(() => {
+    setSize(ffkm ? "1" : "25");
+  }, [ffkm, form.compound_code, form.standard]);
+
+  const total = parseInt(form.quantity, 10) || 0;
+  const list = packs(total, Number(size));
 
   const printBox = () => {
     const rows = [["From", FROM], ["Invoice Address / To", box.to], ["BH PO No", form.po], ["PO Date", box.po_date],
@@ -59,14 +82,14 @@ export default function LabelPrint({ form, ready }) {
     const ids = bps
       ? ["po", "material_no", "line_no", "material_desc", "compound_code", "standard", "quantity", "batch_no", "cure_date", "expiry_date"]
       : FIELDS.map((f) => f.id);
-    print(100, 75, list.map((qty) => {
+    print(100, 75, list.map((qty, idx) => {
       const cells = ids.map((id) => {
         const field = FIELDS.find((f) => f.id === id);
         const value = id === "quantity" ? String(qty) : displayValueFor(field, form[id]);
         const wide = ["material_desc", "standard", "size"].includes(id) ? "50%" : "25%";
         return `<div style="flex:1 0 ${wide}">${field.label.replace(/^\d+\. /, "")}<br>${bar(value)}</div>`;
       });
-      return `<div style="text-align:center;font-size:9pt"><b>${esc(form.company)}</b><br>Manufacturer: ${esc(form.manufacturer)}</div>
+      return `<div style="text-align:center;font-size:8.5pt"><b>${esc(form.company)}</b> (${idx + 1}/${list.length})<br>Manufacturer: ${esc(form.manufacturer)}</div>
         <div class="g">${cells.join("")}</div>`;
     }));
   };
@@ -86,8 +109,12 @@ export default function LabelPrint({ form, ready }) {
       {input("ship", "Ship date and time", "datetime-local")}
       {input("carton", "Carton")}
       <button disabled={!ready} onClick={printBox}>1. Big Box Label (100 × 100 mm)</button>
-      <label>Pieces per pack<input type="number" min="1" value={size} onChange={(e) => setSize(e.target.value)} /></label>
-      <p className="note">{list.length} pack(s): {list.join(", ") || "enter a quantity"}</p>
+      <p className="note" style={{ marginBottom: 4 }}>
+        <b>{ffkm ? "FFKM Single-Piece Mode:" : "FKM Batch-Pack Mode:"}</b>{" "}
+        {ffkm ? "1 piece per label (e.g. 600 qty = 600 labels)" : "25 pieces per label (e.g. 600 qty = 24 labels of 25)"}
+      </p>
+      <label>Pieces per label / pack<input type="number" min="1" value={size} onChange={(e) => setSize(e.target.value)} /></label>
+      <p className="note">{summarizePacks(list, size, total)}</p>
       <button disabled={!ready || !list.length} onClick={printSmall}>2. Part No + QR (50 × 25 mm)</button>
       <button disabled={!ready || !list.length} onClick={printPacks}>3. Pack Barcode Labels (100 × 75 mm)</button>
     </div>

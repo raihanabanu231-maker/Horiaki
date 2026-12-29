@@ -276,6 +276,21 @@ export default function App() {
   };
 
   const open = (record) => { handleLoad(record); setPage("New Batch"); };
+  const cloneForNewMonth = (record) => {
+    const now = new Date();
+    const ddmmyyyy = `${String(now.getDate()).padStart(2, "0")}${String(now.getMonth() + 1).padStart(2, "0")}${now.getFullYear()}`;
+    const suffix = (record.batch_no || "").split("-")[1] || (/FFKM/i.test(record.standard || record.material_desc) ? "PF" : "F");
+    setFormData({
+      ...record,
+      batch_no: `${ddmmyyyy}-${suffix}`,
+      test_results: (record.test_results || []).map((t) => ({ ...t, result: "" })),
+    });
+    setCurrentId(null);
+    setSaved(null);
+    setApprover("");
+    setStatus("Cloned for new monthly batch — enter the new Batch No & Observed test values, then save.");
+    setPage("New Batch");
+  };
   const go = (next) => { if (next === "New Batch") handleNew(); setPage(next); window.scrollTo(0, 0); };
 
   return (
@@ -284,7 +299,7 @@ export default function App() {
       <main>
       {page === "Dashboard" && <Dashboard labels={labels} onOpen={open} onNew={() => go("New Batch")} />}
       {(page === "Batches" || page === "Barcode Labels") && (
-        <Batches key={page} labels={labels} onOpen={open} onNew={() => go("New Batch")}
+        <Batches key={page} labels={labels} onOpen={open} onClone={cloneForNewMonth} onNew={() => go("New Batch")}
           onDelete={handleDelete} labelsOnly={page === "Barcode Labels"} />
       )}
       {page === "Admin" && <><h1>Administration</h1><OptionsManager options={options} onOptionsChanged={refreshOptions} /></>}
