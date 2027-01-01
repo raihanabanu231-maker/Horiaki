@@ -9,6 +9,7 @@ import TestResults from "./components/TestResults";
 import ClientTemplates from "./components/ClientTemplates";
 import LabelPrint from "./components/LabelPrint";
 import { printCertificate, certificateHtml, modelCertificateHtml, printModelCertificate } from "./certificate";
+import { packingSlipHtml, printPackingSlip } from "./packingSlip";
 import { DEFAULT_FORM, COMBO_FIELD_IDS } from "./fields";
 import { templatesForProduct } from "./products";
 import { autoValue } from "./autofill";
@@ -34,6 +35,7 @@ export default function App() {
   const labelled = ["acknowledged", "label_generated", "printed"].includes(stage);
   const [tab, setTab] = useState("COC");
   const [certTab, setCertTab] = useState("COC");
+  const [box, setBox] = useState({ to: "", po_date: "", invoice_no: "", invoice_date: "", ship: "", carton: "01 of 01" });
   const [modelTpls, setModelTpls] = useState({ COC: null, COA: null });
   const [tplValues, setTplValues] = useState({ COC: {}, COA: {} });
   const prodTpls = templatesForProduct(formData);
@@ -340,7 +342,7 @@ export default function App() {
             </button>
           </div>
           <div className="card">
-            <h2>Certificates</h2>
+            <h2>Certificates &amp; Packing Slip</h2>
             <div className="btnrow">
               {["COC", "COA"].map((t) => (
                 <button key={t} disabled={["unsaved", "draft"].includes(stage)}
@@ -348,6 +350,8 @@ export default function App() {
                     ? printModelCertificate(`${t} ${formData.batch_no || ""}`, modelTpls[t].html, modelTpls[t].fields, resolvedTplMap(t), { type: t, record: saved })
                     : printCertificate(t, saved)}>Download {t}</button>
               ))}
+              <button className="secondary" disabled={!formData.po && !formData.material_no}
+                onClick={() => printPackingSlip(formData, box)}>Download Packing Slip</button>
             </div>
             <h2>Admin Approval</h2>
             {labelled || stage === "acknowledged" ? (
@@ -364,22 +368,26 @@ export default function App() {
             )}
           </div>
           {status && <div className="status">{status}</div>}
-          <LabelPrint form={formData} ready={["acknowledged", "label_generated", "printed"].includes(stage)} />
+          <LabelPrint form={formData} ready={["acknowledged", "label_generated", "printed"].includes(stage)} box={box} onBoxChange={setBox} />
         </div>
 
         <div>
           <div id="labelWrap">
             <div className="btnrow">
-              {["COC", "COA", "Label"].map((t) => (
+              {["COC", "COA", "Packing Slip", "Label"].map((t) => (
                 <button key={t} className={tab === t ? "" : "secondary"}
-                  onClick={() => { setTab(t); if (t !== "Label") setCertTab(t); }}>{t}</button>
+                  onClick={() => { setTab(t); if (t === "COC" || t === "COA") setCertTab(t); }}>{t}</button>
               ))}
             </div>
-            {tab !== "Label" && (
+            {(tab === "COC" || tab === "COA") && (
               <iframe title="Certificate preview" style={{ width: "100%", height: 900, background: "#fff" }}
                 srcDoc={modelTpls[tab]
                   ? modelCertificateHtml(modelTpls[tab].html, modelTpls[tab].fields, resolvedTplMap(tab), { forPrint: false, form: formData, saved, type: tab })
                   : certificateHtml(tab, { ...formData, id: currentId, status: saved?.status })} />
+            )}
+            {tab === "Packing Slip" && (
+              <iframe title="Packing slip preview" style={{ width: "100%", height: 560, background: "#fff" }}
+                srcDoc={packingSlipHtml(formData, box, { forPrint: false })} />
             )}
             {tab === "Label" && !labelled && <p className="note">The barcode label appears after admin approval.</p>}
             {labelled && (

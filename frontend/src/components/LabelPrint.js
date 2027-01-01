@@ -2,8 +2,8 @@ import React, { useEffect, useState } from "react";
 import JsBarcode from "jsbarcode";
 import QRCode from "qrcode";
 import { displayValueFor, FIELDS } from "../fields";
+import { printPackingSlip } from "../packingSlip";
 
-const FROM = "HORIAKI INDIA PVT LTD\nA21/20, MEPZ-SEZ, GST Road, National Highway-45\nTambaram, Chennai-600045, India";
 const esc = (v) => String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 function bar(value) {
@@ -48,8 +48,7 @@ function print(width, height, pages) {
   win.print();
 }
 
-export default function LabelPrint({ form, ready }) {
-  const [box, setBox] = useState({ to: "", po_date: "", invoice_no: "", invoice_date: "", ship: "", carton: "01 of 01" });
+export default function LabelPrint({ form, ready, box, onBoxChange }) {
   const ffkm = isFFKMProduct(form);
   const [size, setSize] = useState(ffkm ? "1" : "25");
 
@@ -61,14 +60,7 @@ export default function LabelPrint({ form, ready }) {
   const total = parseInt(form.quantity, 10) || 0;
   const list = packs(total, Number(size));
 
-  const printBox = () => {
-    const rows = [["From", FROM], ["Invoice Address / To", box.to], ["BH PO No", form.po], ["PO Date", box.po_date],
-      ["Invoice No", box.invoice_no], ["Invoice Date", box.invoice_date], ["Ship Date & Time", box.ship.replace("T", " ")],
-      ["Packing Date", new Date().toLocaleString("en-GB")], ["Material No", form.material_no], ["Quantity", form.quantity],
-      ["Compound Code", form.compound_code], ["Standard / Rev", `${form.standard || ""} ${form.revision || ""}`],
-      ["Country of Origin", form.origin], ["Carton", box.carton]];
-    print(100, 100, [`<table>${rows.map(([k, v]) => `<tr><td><b>${k}</b></td><td>${esc(v)}</td></tr>`).join("")}</table>`]);
-  };
+  const printBox = () => printPackingSlip(form, box);
 
   const printSmall = async () => {
     const qr = await QRCode.toString(String(form.material_no || "-"), { type: "svg", margin: 0 });
@@ -95,20 +87,20 @@ export default function LabelPrint({ form, ready }) {
   };
 
   const input = (key, label, type = "text") => (
-    <label>{label}<input type={type} value={box[key]} onChange={(e) => setBox({ ...box, [key]: e.target.value })} /></label>
+    <label>{label}<input type={type} value={box[key]} onChange={(e) => onBoxChange({ ...box, [key]: e.target.value })} /></label>
   );
 
   return (
     <div className="card printbox">
-      <h2>Print Labels (3 types)</h2>
+      <h2>Packing Slip &amp; Print Labels (3 types)</h2>
       {!ready && <p className="note">Save the batch and get admin approval to enable printing.</p>}
-      <label>Invoice address (To)<textarea rows="3" value={box.to} onChange={(e) => setBox({ ...box, to: e.target.value })} /></label>
+      <label>Delivery / Invoice address (To)<textarea rows="3" placeholder="Auto-filled from product (or type custom address)" value={box.to} onChange={(e) => onBoxChange({ ...box, to: e.target.value })} /></label>
       {input("po_date", "PO date", "date")}
       {input("invoice_no", "Invoice number")}
       {input("invoice_date", "Invoice date", "date")}
       {input("ship", "Ship date and time", "datetime-local")}
       {input("carton", "Carton")}
-      <button disabled={!ready} onClick={printBox}>1. Big Box Label (100 × 100 mm)</button>
+      <button disabled={!ready} onClick={printBox}>1. Packing Slip / Big Box (100 × 100 mm)</button>
       <p className="note" style={{ marginBottom: 4 }}>
         <b>{ffkm ? "FFKM Single-Piece Mode:" : "FKM Batch-Pack Mode:"}</b>{" "}
         {ffkm ? "1 piece per label (e.g. 600 qty = 600 labels)" : "25 pieces per label (e.g. 600 qty = 24 labels of 25)"}
