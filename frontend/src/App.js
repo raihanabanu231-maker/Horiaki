@@ -310,8 +310,8 @@ export default function App() {
       <h1>{currentId ? `Batch ${formData.batch_no || "#" + currentId}` : "New Batch Quality Document Entry"}</h1>
       <div className="stepper">
         <div className={`step ${!dirty && prodTpls ? "done" : "active"}`}>
-          <b>1. Product &amp; Yellow Fields</b>
-          Choose product, fill order data &amp; yellow Observed/CoC/CoA fields
+          <b>1. Product &amp; Order Inputs</b>
+          Choose product, fill order data &amp; observed test values
         </div>
         <div className={`step ${["generated", "sent", "acknowledged", "label_generated", "printed"].includes(stage) ? "done" : prodTpls ? "active" : ""}`}>
           <b>2. Save &amp; Download CoC / CoA</b>

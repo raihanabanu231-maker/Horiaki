@@ -299,7 +299,7 @@ input[readonly]{background:#e2e8f0;color:#475569;}
 @media (max-width:700px){.yellow-fields-grid{grid-template-columns:1fr;}}
 .yellow-field-item{display:flex;flex-direction:column;gap:4px;}
 .yellow-field-item label{font-size:12px;font-weight:600;color:#334155;}
-.yellow-input{background:#fef9c3 !important;border:2px solid #eab308 !important;border-radius:6px;padding:6px 8px;font-size:13px;width:100%;box-sizing:border-box;}
-.yellow-input:focus{outline:none;border-color:#ca8a04 !important;background:#fef08a !important;}
+.yellow-input{background:#fff !important;border:1px solid #cbd5e1 !important;border-radius:6px;padding:6px 8px;font-size:13px;width:100%;box-sizing:border-box;}
+.yellow-input:focus{outline:none;border-color:#1d8fc4 !important;background:#fff !important;}
 .test-table th,.test-table td{padding:6px 8px;font-size:12.5px;vertical-align:middle;}
 .test-table input{min-width:90px;}

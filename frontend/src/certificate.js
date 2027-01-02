@@ -64,8 +64,8 @@ export function buildCertificateHtml(type, r, fields = [], tplValues = {}, { for
     td, th { border: 1px solid #222; padding: 5px 7px; vertical-align: middle; }
     .c { text-align: center; }
     .b { font-weight: 700; }
-    .yf { background: ${forPrint ? "transparent" : "#fef08a"}; padding: 1px 3px; border-radius: 2px; font-weight: 700; }
-    .yf-empty { color: #92400e; font-style: italic; font-weight: 400; }
+    .yf { background: transparent; padding: 1px 3px; border-radius: 2px; font-weight: 700; }
+    .yf-empty { color: #94a3b8; font-style: italic; font-weight: 400; }
     .qr-row { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 10px; }
     .qr-text { text-align: right; font-size: 9.5px; color: #444; line-height: 1.35; }
     @media print { body { padding: 0; } .yf { background: transparent !important; } }

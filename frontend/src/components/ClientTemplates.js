@@ -5,8 +5,8 @@ export default function ClientTemplates({ type, onTypeChange, modelTpl, getValue
   if (!hasProduct) {
     return (
       <div className="card">
-        <h2>Model Certificate Yellow Fields (CoC / CoA)</h2>
-        <p className="note">Select a product at the top to load its Model CoC &amp; CoA templates and yellow-highlighted fields.</p>
+        <h2>Model Certificate Fields (CoC / CoA)</h2>
+        <p className="note">Select a product at the top to load its Model CoC &amp; CoA templates and editable fields.</p>
       </div>
     );
   }
@@ -28,7 +28,7 @@ export default function ClientTemplates({ type, onTypeChange, modelTpl, getValue
   return (
     <div className="card">
       <div className="title-row">
-        <h2>Model {type} — Yellow Fields</h2>
+        <h2>Model {type} — Certificate Fields</h2>
         <div className="btnrow" style={{ margin: 0 }}>
           {["COC", "COA"].map((t) => (
             <button key={t} className={`small ${type === t ? "" : "secondary"}`} onClick={() => onTypeChange(t)}>
@@ -38,7 +38,7 @@ export default function ClientTemplates({ type, onTypeChange, modelTpl, getValue
         </div>
       </div>
       <p className="note" style={{ marginTop: 2 }}>
-        Template: <b>{modelTpl?.name || "Loading..."}</b> — Only yellow-highlighted boxes need to be filled; all other boxes are prefilled.
+        Template: <b>{modelTpl?.name || "Loading..."}</b> — Constant fields are prefilled; enter only the order-specific values below.
       </p>
       <div className="yellow-fields-grid">
         {fields.map((f) => (
